@@ -1166,14 +1166,9 @@
     if (!hasTappedOnce) {
       hasTappedOnce = true;
       elTapHint.classList.add('hidden');
-      // Gently wake up the dreamy garden soundscape on first interaction (unless user explicitly muted)
-      if (Sound && !Sound.isEnabled && !userMutedSound) {
-        if (Sound.enable()) {
-          updateSoundUI(true);
-        }
-      }
     }
     if (Sound && Sound.isEnabled) {
+      Sound.resumeIfNeeded();
       Sound.playTapChime();
     }
 
@@ -2199,8 +2194,22 @@
     }
   }, 60000);
 
+  // Always start with Sound ON whenever the page opens!
+  function unlockAutoSound() {
+    if (Sound && !userMutedSound) {
+      Sound.resumeIfNeeded();
+    }
+  }
+  window.addEventListener('pointerdown', unlockAutoSound, { passive: true });
+  window.addEventListener('touchstart', unlockAutoSound, { passive: true });
+  window.addEventListener('keydown', unlockAutoSound, { passive: true });
+
   function startGarden() {
     applySkyThemeUI();
+    if (Sound) {
+      Sound.enable(true);
+      updateSoundUI(true);
+    }
     resize();
     loadDate(todayDate, true);
     lastFrameMs = performance.now();

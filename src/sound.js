@@ -294,7 +294,7 @@ window.NikitaGardenSound = (function () {
     playSoftNote(freq * 1.5, 0.06, 1.2, 0.025);
   }
 
-  function enable() {
+  function enable(playShimmer = true) {
     if (!ensureContext()) return false;
     isEnabled = true;
     const now = audioCtx.currentTime;
@@ -303,8 +303,33 @@ window.NikitaGardenSound = (function () {
     masterGain.gain.linearRampToValueAtTime(0.68, now + 0.9);
     scheduleMelodyLoop();
     scheduleNatureLoop();
-    playBloomShimmer();
+    if (playShimmer && audioCtx.state === 'running') {
+      playBloomShimmer();
+    }
     return true;
+  }
+
+  /**
+   * Unlocks suspended mobile AudioContext on any first touch/click/keydown
+   * so sound feels ALWAYS ON whenever the page opens!
+   */
+  function resumeIfNeeded() {
+    if (!isEnabled) return;
+    if (!audioCtx) {
+      enable(true);
+      return;
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().then(() => {
+        if (isEnabled && audioCtx.state === 'running') {
+          const now = audioCtx.currentTime;
+          masterGain.gain.cancelScheduledValues(now);
+          masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
+          masterGain.gain.linearRampToValueAtTime(0.68, now + 0.7);
+          playBloomShimmer();
+        }
+      });
+    }
   }
 
   function disable() {
@@ -331,6 +356,7 @@ window.NikitaGardenSound = (function () {
     enable,
     disable,
     toggle,
+    resumeIfNeeded,
     setSkyTheme,
     playBloomShimmer,
     playTapChime,
