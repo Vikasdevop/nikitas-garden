@@ -17,6 +17,7 @@
   'use strict';
 
   const Data = window.NikitaGardenData;
+  const Sound = window.NikitaGardenSound;
   const canvas = document.getElementById('garden-canvas');
   const ctx = canvas.getContext('2d', { alpha: false });
 
@@ -33,6 +34,8 @@
   const elZoomLabel = document.getElementById('zoom-label');
   const elSkyIcon = document.getElementById('sky-icon');
   const elSkyLabel = document.getElementById('sky-label');
+  const elSoundIcon = document.getElementById('sound-icon');
+  const elSoundLabel = document.getElementById('sound-label');
   const elToast = document.getElementById('toast');
 
   const btnPrev = document.getElementById('btn-prev');
@@ -40,6 +43,7 @@
   const btnToday = document.getElementById('btn-today');
   const btnReplay = document.getElementById('btn-replay');
   const btnSky = document.getElementById('btn-sky');
+  const btnSound = document.getElementById('btn-sound');
   const btnZoom = document.getElementById('btn-zoom');
   const btnSave = document.getElementById('btn-save');
   const btnToggleCard = document.getElementById('btn-toggle-card');
@@ -90,6 +94,7 @@
   let smoothPointerX = 0;
   let smoothPointerY = 0;
   let hasTappedOnce = false;
+  let userMutedSound = false;
   let clickPhraseCursor = 0;
 
   // Offscreen Caches for Fine-Art Realism at 60fps
@@ -181,6 +186,14 @@
     const mode = SKY_MODES[skyModeIdx];
     elSkyLabel.textContent = mode === 'auto' ? 'Auto' : activeSkyTheme.label;
     btnSky.classList.toggle('active', mode !== 'auto');
+    if (Sound) Sound.setSkyTheme(activeSkyTheme.id);
+  }
+
+  function updateSoundUI(on) {
+    if (!btnSound) return;
+    btnSound.classList.toggle('active', on);
+    elSoundIcon.textContent = on ? '🔊' : '🔇';
+    elSoundLabel.textContent = on ? 'On' : 'Sound';
   }
 
   function applyPaletteCSS(palette) {
@@ -1141,6 +1154,7 @@
 
     if (animateBloom) {
       bloomElapsed = 0;
+      if (Sound && Sound.isEnabled) Sound.playBloomShimmer();
     }
   }
 
@@ -1152,6 +1166,15 @@
     if (!hasTappedOnce) {
       hasTappedOnce = true;
       elTapHint.classList.add('hidden');
+      // Gently wake up the dreamy garden soundscape on first interaction (unless user explicitly muted)
+      if (Sound && !Sound.isEnabled && !userMutedSound) {
+        if (Sound.enable()) {
+          updateSoundUI(true);
+        }
+      }
+    }
+    if (Sound && Sound.isEnabled) {
+      Sound.playTapChime();
     }
 
     const pal = activeFlower.palette;
@@ -2082,8 +2105,18 @@
   });
   btnReplay.addEventListener('click', () => {
     bloomElapsed = 0;
+    if (Sound && Sound.isEnabled) Sound.playBloomShimmer();
     showToast('Blooming softly ✨');
   });
+  if (btnSound) {
+    btnSound.addEventListener('click', () => {
+      if (!Sound) return;
+      const nowOn = Sound.toggle();
+      userMutedSound = !nowOn;
+      updateSoundUI(nowOn);
+      showToast(nowOn ? '🎵 Garden Melody & Nature Sounds On' : '🔇 Sound Muted');
+    });
+  }
   btnSky.addEventListener('click', () => {
     skyModeIdx = (skyModeIdx + 1) % SKY_MODES.length;
     applySkyThemeUI();
