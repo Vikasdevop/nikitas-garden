@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nikita's Garden — Daily Blooming Valley of Flowers</title>
+  <meta name="description" content="A peaceful living Valley of Flowers where a new real flower blooms every day of the year with a warm daily note." />
+  <meta property="og:title" content="Nikita's Garden 🌸" />
+  <meta property="og:description" content="A new blooming flower and a warm note every single day of the year." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>" />
+  <meta name="theme-color" content="#0d0a1a" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Dancing+Script:wght@500;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="garden-canvas" aria-label="Living flower garden with a daily blooming flower"></canvas>
+
+  <!-- Minimal Clean Top Bar -->
+  <header class="top-bar">
+    <div class="garden-wordmark">Nikita's Garden</div>
+
+    <div class="day-meta">
+      <span id="date-label" class="date-label">Loading date...</span>
+      <span class="meta-sep">•</span>
+      <span id="day-counter" class="day-counter">Bloom 1 of 365</span>
+    </div>
+
+    <div class="top-actions">
+      <button id="btn-calendar" class="icon-btn" title="Explore All 365 Daily Blooms" aria-label="Open 365-Day Garden Calendar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        <span class="btn-label">365 Blooms</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Heartfelt Daily Comfort Note Card (Clean — no Nikita I love you tag here) -->
+  <section id="flower-card" class="flower-card" aria-live="polite">
+    <div class="card-eyebrow">
+      <span class="flower-badge" id="flower-species-badge">Garden Rose</span>
+      <span class="for-you-tag" id="for-you-tag">Today's Note</span>
+    </div>
+    <h1 id="flower-title" class="flower-title">Velvet Garden Rose</h1>
+    <div class="card-divider" aria-hidden="true"></div>
+    <p id="flower-note" class="flower-note">
+      Take a deep, gentle breath today. Better, lighter hours are already blooming on their way to you.
+    </p>
+    <div id="birthday-tags" class="birthday-tags" hidden>
+      <span class="bday-chip">✨ Happiness &amp; Success</span>
+      <span class="bday-chip">✈️ Travelling</span>
+      <span class="bday-chip">💃 Dancing</span>
+      <span class="bday-chip">🍰 Foodie Joy</span>
+    </div>
+  </section>
+
+  <!-- Subtle interactive hint -->
+  <div id="tap-hint" class="tap-hint" aria-hidden="true">
+    Tap anywhere for sweet surprises ♥
+  </div>
+
+  <!-- Sleek Bottom Control Dock -->
+  <nav class="control-dock" aria-label="Garden Controls">
+    <button id="btn-prev" class="dock-btn" title="Previous Day's Bloom" aria-label="Previous Day">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </button>
+
+    <button id="btn-today" class="dock-btn dock-pill" title="Return to Today's Bloom">
+      Today
+    </button>
+
+    <button id="btn-next" class="dock-btn" title="Next Day's Bloom" aria-label="Next Day">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
+    </button>
+
+    <span class="dock-divider" aria-hidden="true"></span>
+
+    <button id="btn-replay" class="dock-btn" title="Replay Blooming Animation" aria-label="Replay Bloom">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+        <path d="M3 3v5h5"></path>
+      </svg>
+      <span class="dock-label">Bloom</span>
+    </button>
+
+    <button id="btn-sky" class="dock-btn" title="24-Hour Sky Mode (Auto matches real clock, click to preview Morning / Sunset / Night)" aria-label="Switch Sky Time">
+      <span id="sky-icon" class="sky-icon" aria-hidden="true">🌙</span>
+      <span id="sky-label" class="dock-label">Auto</span>
+    </button>
+
+    <button id="btn-zoom" class="dock-btn" title="Zoom In Closer to the Flower" aria-label="Toggle Zoom">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="7"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        <line x1="11" y1="8" x2="11" y2="14"></line>
+        <line x1="8" y1="11" x2="14" y2="11"></line>
+      </svg>
+      <span id="zoom-label" class="dock-label">Zoom</span>
+    </button>
+
+    <button id="btn-save" class="dock-btn" title="Save Today's Flower as PNG" aria-label="Save Keepsake">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+        <polyline points="7 10 12 15 17 10"></polyline>
+        <line x1="12" y1="15" x2="12" y2="3"></line>
+      </svg>
+      <span class="dock-label">Save</span>
+    </button>
+  </nav>
+
+  <!-- Multi-Year 365-Day Garden Calendar Modal -->
+  <div id="calendar-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h2 id="modal-title" class="modal-title">365 Daily Blooms</h2>
+          <p class="modal-subtitle">Every single day of the year blooms a new real flower in the garden.</p>
+        </div>
+        <button id="btn-close-modal" class="close-btn" aria-label="Close Calendar">&times;</button>
+      </div>
+
+      <div class="modal-toolbar">
+        <div class="year-switcher" aria-label="Select Year">
+          <button id="btn-year-prev" class="year-btn" aria-label="Previous Year">‹</button>
+          <span id="cal-year-label" class="year-label">2026</span>
+          <button id="btn-year-next" class="year-btn" aria-label="Next Year">›</button>
+        </div>
+        <div class="month-tabs" id="month-tabs" role="tablist"></div>
+        <button id="btn-random-day" class="pill-action-btn">✨ Surprise Bloom</button>
+      </div>
+
+      <div id="calendar-grid" class="calendar-grid"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="src/flowers.js"></script>
+  <script src="src/garden.js"></script>
+</body>
+</html>

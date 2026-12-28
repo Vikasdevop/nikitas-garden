@@ -1,0 +1,700 @@
+:root {
+  --bg-deep: #110c1f;
+  --bg-mid: #231838;
+  --accent: #ff7eb6;
+  --accent-2: #ffe299;
+  --accent-glow: rgba(255, 126, 182, 0.32);
+  --text-main: #fdf8fb;
+  --text-soft: rgba(253, 248, 251, 0.84);
+  --text-dim: rgba(253, 248, 251, 0.56);
+  --glass-bg: rgba(18, 13, 30, 0.56);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-hover: rgba(255, 255, 255, 0.11);
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-script: 'Dancing Script', cursive;
+  --font-ui: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-deep);
+  color: var(--text-main);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#garden-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  display: block;
+  cursor: pointer;
+  touch-action: none;
+}
+
+/* Minimal Top Bar */
+.top-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 24px;
+  pointer-events: none;
+}
+
+.top-bar > * {
+  pointer-events: auto;
+}
+
+.garden-wordmark {
+  font-family: var(--font-display);
+  font-size: 1.48rem;
+  font-weight: 600;
+  font-style: italic;
+  letter-spacing: 0.03em;
+  color: rgba(255, 252, 254, 0.96);
+  text-shadow: 0 2px 14px rgba(10, 6, 20, 0.55);
+  padding: 2px 4px;
+}
+
+.day-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-size: 0.84rem;
+  color: var(--text-soft);
+}
+
+.day-counter {
+  color: var(--accent-2);
+  font-weight: 500;
+}
+
+.meta-sep {
+  opacity: 0.4;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--text-main);
+  font-family: var(--font-ui);
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.icon-btn svg {
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+}
+
+.icon-btn:hover {
+  background: var(--glass-hover);
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+/* Soft Daily Comfort Note Card */
+.flower-card {
+  position: fixed;
+  left: 26px;
+  bottom: 90px;
+  z-index: 9;
+  max-width: 344px;
+  padding: 18px 22px 20px;
+  border-radius: 22px;
+  background: rgba(18, 12, 32, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.34);
+  transition: border-color 0.35s ease, transform 0.3s ease;
+  pointer-events: auto;
+}
+
+.flower-card:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.flower-card.card-refresh {
+  animation: cardSoftFade 0.5s ease-out both;
+}
+
+@keyframes cardSoftFade {
+  from { opacity: 0.45; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.flower-card.is-birthday {
+  background: rgba(38, 15, 42, 0.72);
+  border-color: rgba(255, 224, 125, 0.52);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4), 0 0 26px rgba(255, 130, 195, 0.28);
+}
+
+.flower-card.is-milestone {
+  border-color: rgba(255, 174, 215, 0.44);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.36), 0 0 22px var(--accent-glow);
+}
+
+.card-eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.flower-badge {
+  display: inline-block;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  font-weight: 600;
+  color: var(--accent-2);
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.for-you-tag {
+  font-size: 0.69rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.flower-title {
+  font-family: var(--font-display);
+  font-size: 1.78rem;
+  font-weight: 600;
+  line-height: 1.12;
+  background: linear-gradient(135deg, #ffffff 20%, var(--accent) 78%, var(--accent-2) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.card-divider {
+  height: 1px;
+  width: 100%;
+  margin: 11px 0 10px;
+  background: linear-gradient(90deg, var(--accent), rgba(255, 255, 255, 0.14) 55%, transparent);
+  opacity: 0.7;
+}
+
+.flower-note {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.12rem;
+  line-height: 1.5;
+  color: var(--text-main);
+  letter-spacing: 0.01em;
+}
+
+.birthday-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.birthday-tags[hidden] {
+  display: none;
+}
+
+.bday-chip {
+  font-size: 0.71rem;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 224, 125, 0.14);
+  border: 1px solid rgba(255, 224, 125, 0.34);
+  color: #fff3cc;
+}
+
+.tap-hint {
+  position: fixed;
+  right: 26px;
+  bottom: 92px;
+  z-index: 8;
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(14, 10, 24, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+  transition: opacity 0.7s ease;
+}
+
+.tap-hint.hidden {
+  opacity: 0;
+}
+
+/* Bottom Control Dock */
+.control-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  z-index: 12;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(16, 11, 28, 0.74);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.4);
+  max-width: calc(100vw - 24px);
+}
+
+.dock-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  min-width: 36px;
+  padding: 0 11px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-main);
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.14s ease;
+}
+
+.dock-btn svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.sky-icon {
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+/* Adaptive readability when the Valley of Flowers is in bright Morning Sun */
+body.sky-daytime .day-meta,
+body.sky-daytime .icon-btn,
+body.sky-daytime .control-dock {
+  background: rgba(18, 28, 44, 0.54);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+body.sky-daytime .garden-wordmark {
+  color: #ffffff;
+  text-shadow: 0 2px 12px rgba(14, 34, 62, 0.52);
+}
+
+body.sky-daytime .flower-card {
+  background: rgba(16, 26, 40, 0.58);
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow: 0 18px 44px rgba(10, 24, 42, 0.28);
+}
+
+body.sky-sunset .day-meta,
+body.sky-sunset .icon-btn,
+body.sky-sunset .control-dock,
+body.sky-sunset .flower-card {
+  background: rgba(34, 16, 30, 0.56);
+  border-color: rgba(255, 224, 185, 0.22);
+}
+
+.dock-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.dock-btn:active {
+  transform: scale(0.95);
+}
+
+.dock-btn.active {
+  background: var(--accent-glow);
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.dock-pill {
+  padding: 0 14px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--accent-2);
+  font-weight: 600;
+}
+
+.dock-divider {
+  width: 1px;
+  height: 18px;
+  background: rgba(255, 255, 255, 0.14);
+  margin: 0 2px;
+}
+
+/* Calendar Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgba(8, 5, 16, 0.74);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal-sheet {
+  width: 100%;
+  max-width: 780px;
+  max-height: 84vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 24px;
+  background: linear-gradient(160deg, rgba(24, 16, 40, 0.97), rgba(12, 9, 22, 0.98));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+}
+
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 20px 24px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.modal-title {
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.modal-subtitle {
+  font-size: 0.84rem;
+  color: var(--text-soft);
+  margin-top: 2px;
+}
+
+.close-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-main);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.close-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  transform: rotate(90deg);
+}
+
+.modal-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  flex-wrap: wrap;
+}
+
+.year-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.year-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--text-main);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.year-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.year-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--accent-2);
+  min-width: 38px;
+  text-align: center;
+}
+
+.month-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.month-tab {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: transparent;
+  color: var(--text-soft);
+  font-family: var(--font-ui);
+  font-size: 0.76rem;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.month-tab:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.month-tab.active {
+  background: var(--accent);
+  color: #14081a;
+  font-weight: 600;
+  border-color: var(--accent);
+}
+
+.pill-action-btn {
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: var(--accent-glow);
+  color: #ffffff;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.16s ease, background 0.16s ease;
+}
+
+.pill-action-btn:hover {
+  transform: translateY(-1px);
+  background: var(--accent);
+  color: #14081a;
+}
+
+.calendar-grid {
+  padding: 18px 24px 24px;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+  gap: 10px;
+}
+
+.calendar-grid::-webkit-scrollbar {
+  width: 6px;
+}
+
+.calendar-grid::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+}
+
+.cal-day-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--text-main);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.cal-day-card:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.cal-day-card.is-selected {
+  border-color: var(--accent);
+  background: rgba(255, 126, 182, 0.15);
+}
+
+.cal-day-card.is-today::after {
+  content: 'TODAY';
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--accent-2);
+  color: #16091e;
+}
+
+.cal-day-card.is-cal-birthday {
+  border-color: rgba(255, 224, 125, 0.58);
+  background: rgba(255, 130, 195, 0.16);
+}
+
+.cal-day-card.is-cal-milestone {
+  border-color: rgba(255, 174, 215, 0.36);
+  background: rgba(255, 174, 215, 0.09);
+}
+
+.cal-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  margin-bottom: 2px;
+}
+
+.cal-date {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+
+.cal-name {
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 600;
+  line-height: 1.18;
+  color: var(--text-main);
+}
+
+.cal-species {
+  font-size: 0.68rem;
+  color: var(--text-soft);
+}
+
+.toast {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-10px);
+  z-index: 40;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(20, 14, 34, 0.94);
+  border: 1px solid var(--accent);
+  color: #ffffff;
+  font-size: 0.82rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+@media (max-width: 768px) {
+  .top-bar {
+    padding: 12px 14px;
+  }
+
+  .day-meta {
+    display: none;
+  }
+
+  .flower-card {
+    left: 14px;
+    right: 14px;
+    bottom: 74px;
+    max-width: none;
+    padding: 14px 16px;
+    border-radius: 18px;
+  }
+
+  .flower-title {
+    font-size: 1.42rem;
+  }
+
+  .flower-note {
+    font-size: 0.98rem;
+  }
+
+  .tap-hint {
+    display: none;
+  }
+
+  .control-dock {
+    bottom: 14px;
+    padding: 6px 8px;
+    gap: 3px;
+  }
+
+  .dock-label {
+    display: none;
+  }
+
+  .dock-btn {
+    padding: 0 9px;
+    height: 35px;
+    min-width: 35px;
+  }
+}
