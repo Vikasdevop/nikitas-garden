@@ -42,6 +42,7 @@
   const btnSky = document.getElementById('btn-sky');
   const btnZoom = document.getElementById('btn-zoom');
   const btnSave = document.getElementById('btn-save');
+  const btnToggleCard = document.getElementById('btn-toggle-card');
   const btnCalendar = document.getElementById('btn-calendar');
   const btnCloseModal = document.getElementById('btn-close-modal');
   const btnRandomDay = document.getElementById('btn-random-day');
@@ -192,7 +193,7 @@
   }
 
   // =========================================================================
-  // 1. REALISTIC VOLUMETRIC CLOUD SPRITE BAKER (Soft Feathered Painterly Clouds)
+  // 1. REALISTIC VOLUMETRIC CLOUD SPRITE BAKER (Silky Smooth, Zero Rings!)
   // =========================================================================
   function buildCloudSprites() {
     cloudSprites = [];
@@ -200,52 +201,55 @@
     const isDay = sky.id === 'day';
     const isWarm = sky.id === 'sunset' || sky.id === 'dawn';
 
-    const topCol = isDay
-      ? 'rgba(255, 255, 255, 0.78)'
-      : (isWarm ? 'rgba(255, 214, 178, 0.56)' : 'rgba(175, 192, 236, 0.16)');
-    const botCol = isDay
-      ? 'rgba(182, 214, 242, 0.42)'
-      : (isWarm ? 'rgba(128, 66, 108, 0.34)' : 'rgba(55, 68, 118, 0.10)');
+    const topRGB = isDay ? '255, 255, 255' : (isWarm ? '255, 212, 178' : '165, 184, 228');
+    const topA = isDay ? 0.42 : (isWarm ? 0.30 : 0.085);
+    const botRGB = isDay ? '182, 212, 240' : (isWarm ? '138, 74, 114' : '74, 88, 136');
+    const botA = isDay ? 0.22 : (isWarm ? 0.18 : 0.055);
 
     for (let v = 0; v < 3; v++) {
-      const cw = 320;
-      const ch = 120;
+      const cw = 360;
+      const ch = 110;
       const off = document.createElement('canvas');
       off.width = cw;
       off.height = ch;
       const c = off.getContext('2d');
       const rng = Data.createRng(404 + v * 99);
 
-      // Soft shadowed underside lobes
-      for (let i = 0; i < 14; i++) {
-        const px = 65 + (i / 13) * 190 + (rng() - 0.5) * 26;
-        const py = 70 + (rng() - 0.5) * 16;
-        const pr = 22 + rng() * 24;
-        const g = c.createRadialGradient(px, py, 2, px, py, pr);
-        g.addColorStop(0, botCol);
-        g.addColorStop(1, 'rgba(0,0,0,0)');
+      // Horizontal silky soft atmospheric wisps (stretched wide so zero circular bubbles appear)
+      c.save();
+      c.scale(1.65, 0.58);
+      for (let i = 0; i < 12; i++) {
+        const frac = i / 11;
+        const arch = Math.sin(frac * Math.PI);
+        const px = 48 + frac * 124 + (rng() - 0.5) * 18;
+        const py = 108 + (rng() - 0.5) * 14;
+        const pr = 26 + arch * 24 + rng() * 14;
+        const g = c.createRadialGradient(px, py, 0, px, py, pr);
+        g.addColorStop(0, `rgba(${botRGB}, ${botA})`);
+        g.addColorStop(0.5, `rgba(${botRGB}, ${(botA * 0.38).toFixed(4)})`);
+        g.addColorStop(1, `rgba(${botRGB}, 0)`);
         c.fillStyle = g;
         c.beginPath();
         c.arc(px, py, pr, 0, Math.PI * 2);
         c.fill();
       }
 
-      // Soft sunlit fluffy upper puffs
-      for (let i = 0; i < 16; i++) {
-        const frac = i / 15;
+      for (let i = 0; i < 14; i++) {
+        const frac = i / 13;
         const arch = Math.sin(frac * Math.PI);
-        const px = 58 + frac * 204 + (rng() - 0.5) * 24;
-        const py = 66 - arch * 28 + (rng() - 0.5) * 12;
-        const pr = (18 + arch * 24) * (0.8 + rng() * 0.4);
-        const g = c.createRadialGradient(px, py - pr * 0.2, 2, px, py, pr);
-        g.addColorStop(0, topCol);
-        g.addColorStop(0.55, topCol.replace(/[\d.]+\)$/, '0.28)'));
-        g.addColorStop(1, 'rgba(0,0,0,0)');
+        const px = 42 + frac * 136 + (rng() - 0.5) * 20;
+        const py = 96 - arch * 26 + (rng() - 0.5) * 12;
+        const pr = 22 + arch * 26 + rng() * 12;
+        const g = c.createRadialGradient(px, py, 0, px, py, pr);
+        g.addColorStop(0, `rgba(${topRGB}, ${topA})`);
+        g.addColorStop(0.5, `rgba(${topRGB}, ${(topA * 0.42).toFixed(4)})`);
+        g.addColorStop(1, `rgba(${topRGB}, 0)`);
         c.fillStyle = g;
         c.beginPath();
         c.arc(px, py, pr, 0, Math.PI * 2);
         c.fill();
       }
+      c.restore();
       cloudSprites.push(off);
     }
   }
@@ -343,43 +347,57 @@
         c.restore();
       }
     } else {
-      // Realistic Lunar Crescent with subtle earthshine disc
-      const mr = Math.max(16, Math.min(26, minDim * 0.034));
-      const moonHalo = c.createRadialGradient(cx, cy, mr * 0.2, cx, cy, mr * 5.6);
-      moonHalo.addColorStop(0, 'rgba(246, 244, 226, 0.34)');
-      moonHalo.addColorStop(0.38, 'rgba(195, 214, 252, 0.11)');
+      // Photorealistic Razor-Clean Lunar Crescent via offscreen destination-out cut!
+      const mr = Math.max(15, Math.min(25, minDim * 0.042));
+      const moonHalo = c.createRadialGradient(cx, cy, mr * 0.2, cx, cy, mr * 5.2);
+      moonHalo.addColorStop(0, 'rgba(246, 244, 226, 0.30)');
+      moonHalo.addColorStop(0.38, 'rgba(195, 214, 252, 0.10)');
       moonHalo.addColorStop(1, 'rgba(0,0,0,0)');
       c.fillStyle = moonHalo;
       c.beginPath();
-      c.arc(cx, cy, mr * 5.6, 0, Math.PI * 2);
+      c.arc(cx, cy, mr * 5.2, 0, Math.PI * 2);
       c.fill();
 
-      c.save();
-      c.translate(cx, cy);
-      c.rotate(-0.32);
-      // Faint dark-side earthshine
-      c.fillStyle = 'rgba(180, 198, 232, 0.09)';
-      c.beginPath();
-      c.arc(0, 0, mr, 0, Math.PI * 2);
-      c.fill();
-      // Lit crescent
-      c.beginPath();
-      c.arc(0, 0, mr, 0.34, Math.PI * 2 - 0.34, false);
-      c.arc(mr * 0.42, 0, mr * 0.83, Math.PI * 2 - 0.54, 0.54, true);
-      c.closePath();
-      const moonFill = c.createLinearGradient(-mr, -mr, mr, mr);
+      const mSize = Math.ceil(mr * 3 * dpr);
+      const mOff = document.createElement('canvas');
+      mOff.width = mSize;
+      mOff.height = mSize;
+      const mc = mOff.getContext('2d');
+      mc.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const mHalf = mSize / (2 * dpr);
+      mc.translate(mHalf, mHalf);
+      mc.rotate(-0.38);
+
+      const moonFill = mc.createLinearGradient(-mr, -mr, mr, mr);
       moonFill.addColorStop(0, '#fffef7');
-      moonFill.addColorStop(1, '#f7dfb5');
-      c.fillStyle = moonFill;
+      moonFill.addColorStop(1, '#f5d9a8');
+      mc.fillStyle = moonFill;
+      mc.beginPath();
+      mc.arc(0, 0, mr, 0, Math.PI * 2);
+      mc.fill();
+
+      // Cleanly carve out the shadow disc -> flawless crescent with zero notch!
+      mc.globalCompositeOperation = 'destination-out';
+      mc.beginPath();
+      mc.arc(mr * 0.42, -mr * 0.08, mr * 0.88, 0, Math.PI * 2);
+      mc.fill();
+
+      // Subtle earthshine behind crescent
+      c.fillStyle = 'rgba(180, 198, 232, 0.06)';
+      c.beginPath();
+      c.arc(cx, cy, mr, 0, Math.PI * 2);
       c.fill();
-      c.restore();
+      c.drawImage(mOff, cx - mHalf, cy - mHalf, mSize / dpr, mSize / dpr);
     }
 
-    // 3. Sculpted Craggy Himalayan Alpine Mountain Ranges with Snow Facets!
-    function paintAlpineRange(anchors, roughness, seed, baseTop, baseBot, snowColor, shadowColor) {
-      const pts = generateAlpineRidge(anchors, roughness, seed);
+    // 3. Aspect-Aware Sculpted Alpine Mountain Ranges (Broad & Majestic on Mobile + Desktop!)
+    const isPortrait = height > width;
+    const aspectScale = Math.min(1, width / height);
 
-      // Main silhouette
+    function paintAlpineRange(anchors, roughness, seed, baseTop, baseBot, snowColor, shadowColor) {
+      const scaledRough = roughness * (0.45 + 0.55 * aspectScale);
+      const pts = generateAlpineRidge(anchors, scaledRough, seed);
+
       c.beginPath();
       c.moveTo(0, height);
       for (let i = 0; i < pts.length; i++) {
@@ -388,41 +406,39 @@
       c.lineTo(width, height);
       c.closePath();
 
-      const mg = c.createLinearGradient(0, height * 0.34, 0, height * 0.78);
+      const mg = c.createLinearGradient(0, height * 0.40, 0, height * 0.78);
       mg.addColorStop(0, baseTop);
       mg.addColorStop(1, baseBot);
       c.fillStyle = mg;
       c.fill();
 
-      // Directional sunlit/moonlit summit snow facets & shaded ravines
+      // Gentle wide sunlit/moonlit summit snow slopes (no skinny needles on narrow screens!)
       c.save();
       c.clip();
-      for (let i = 2; i < pts.length - 2; i += 2) {
-        const prev = pts[i - 1];
+      const facetW = Math.max(width * 0.09, 38);
+      for (let i = 3; i < pts.length - 3; i += 4) {
+        const prev = pts[i - 2];
         const curr = pts[i];
-        const next = pts[i + 1];
-        // Local peak or steep sunlit eastern slope
+        const next = pts[i + 2];
         if (curr.y < prev.y && curr.y < next.y) {
           const px = curr.x * width;
           const py = curr.y * height;
-          const facetDrop = height * (0.08 + (0.56 - curr.y) * 0.42);
+          const facetDrop = height * (isPortrait ? 0.055 : 0.09);
 
-          // Sunlit snow-dusted right face (facing sun/moon on right!)
-          if (snowColor && curr.y < 0.55) {
+          if (snowColor && curr.y < 0.58) {
             c.beginPath();
             c.moveTo(px, py);
-            c.lineTo(px + width * 0.045, py + facetDrop);
-            c.lineTo(px + width * 0.008, py + facetDrop * 0.85);
+            c.lineTo(px + facetW * 0.95, py + facetDrop);
+            c.lineTo(px + facetW * 0.15, py + facetDrop * 0.75);
             c.closePath();
             c.fillStyle = snowColor;
             c.fill();
           }
 
-          // Cooler shadowed left ridge face
           c.beginPath();
           c.moveTo(px, py);
-          c.lineTo(px - width * 0.048, py + facetDrop * 1.15);
-          c.lineTo(px + width * 0.005, py + facetDrop * 0.82);
+          c.lineTo(px - facetW * 0.95, py + facetDrop * 1.1);
+          c.lineTo(px + facetW * 0.12, py + facetDrop * 0.75);
           c.closePath();
           c.fillStyle = shadowColor;
           c.fill();
@@ -432,27 +448,19 @@
     }
 
     const snowFar = isDay
-      ? 'rgba(248, 252, 255, 0.58)'
-      : (isWarm ? 'rgba(255, 214, 178, 0.42)' : 'rgba(205, 220, 252, 0.24)');
+      ? 'rgba(248, 252, 255, 0.55)'
+      : (isWarm ? 'rgba(255, 214, 178, 0.36)' : 'rgba(205, 220, 252, 0.18)');
     const shadowFar = isDay
-      ? 'rgba(42, 68, 108, 0.22)'
-      : 'rgba(10, 8, 26, 0.30)';
+      ? 'rgba(42, 68, 108, 0.20)'
+      : 'rgba(10, 8, 26, 0.24)';
 
-    // Distant High Snow-Dusted Himalayan Range framing the Valley Pass
-    paintAlpineRange(
-      [
-        [0.0, 0.50], [0.11, 0.37], [0.22, 0.46], [0.34, 0.53],
-        [0.49, 0.61], [0.64, 0.54], [0.76, 0.43], [0.89, 0.36], [1.0, 0.47]
-      ],
-      0.045,
-      101,
-      sky.mountainFar,
-      sky.mountainMid,
-      snowFar,
-      shadowFar
-    );
+    // Broad graceful mountain silhouettes on mobile, wider alpine panorama on desktop
+    const farAnchors = isPortrait
+      ? [[0.0, 0.54], [0.22, 0.48], [0.50, 0.56], [0.78, 0.47], [1.0, 0.53]]
+      : [[0.0, 0.50], [0.11, 0.39], [0.22, 0.46], [0.34, 0.53], [0.49, 0.60], [0.64, 0.54], [0.76, 0.44], [0.89, 0.38], [1.0, 0.48]];
 
-    // Atmospheric Aerial Haze Layer between distant & midground peaks
+    paintAlpineRange(farAnchors, 0.032, 101, sky.mountainFar, sky.mountainMid, snowFar, shadowFar);
+
     const midHaze = c.createLinearGradient(0, height * 0.46, 0, height * 0.68);
     midHaze.addColorStop(0, 'rgba(255, 255, 255, 0)');
     midHaze.addColorStop(0.6, isDay ? 'rgba(220, 240, 255, 0.30)' : (isWarm ? 'rgba(255, 195, 158, 0.22)' : 'rgba(150, 172, 224, 0.12)'));
@@ -460,19 +468,11 @@
     c.fillStyle = midHaze;
     c.fillRect(0, height * 0.46, width, height * 0.22);
 
-    // Closer Forested Alpine Foothills framing the Valley Floor
-    paintAlpineRange(
-      [
-        [0.0, 0.57], [0.15, 0.51], [0.30, 0.60], [0.47, 0.67],
-        [0.62, 0.64], [0.78, 0.54], [0.91, 0.50], [1.0, 0.56]
-      ],
-      0.028,
-      202,
-      sky.mountainMid,
-      sky.valleyFar,
-      null,
-      'rgba(10, 18, 28, 0.22)'
-    );
+    const midAnchors = isPortrait
+      ? [[0.0, 0.58], [0.26, 0.54], [0.52, 0.61], [0.80, 0.53], [1.0, 0.58]]
+      : [[0.0, 0.57], [0.15, 0.52], [0.30, 0.60], [0.47, 0.66], [0.62, 0.63], [0.78, 0.54], [0.91, 0.51], [1.0, 0.56]];
+
+    paintAlpineRange(midAnchors, 0.020, 202, sky.mountainMid, sky.valleyFar, null, 'rgba(10, 18, 28, 0.18)');
 
     // Soft Dreamy Valley Floor Mist
     const valleyMist = c.createLinearGradient(0, height * 0.59, 0, height * 0.76);
@@ -498,17 +498,18 @@
       c.fill();
     }
 
-    fillValleySlope(height * 0.66, height * 0.70, height * 0.65, sky.valleyFar, sky.valleyMid);
+    const vShift = isPortrait ? -0.07 : 0;
+    fillValleySlope(height * (0.66 + vShift), height * (0.70 + vShift), height * (0.65 + vShift), sky.valleyFar, sky.valleyMid);
 
     // Winding Alpine Stream with natural shaded banks & sky reflection
     c.save();
     c.beginPath();
-    c.moveTo(width * 0.492, height * 0.685);
-    c.bezierCurveTo(width * 0.435, height * 0.73, width * 0.575, height * 0.77, width * 0.455, height * 0.86);
-    c.lineTo(width * 0.530, height * 0.86);
-    c.bezierCurveTo(width * 0.620, height * 0.77, width * 0.468, height * 0.73, width * 0.506, height * 0.685);
+    c.moveTo(width * 0.492, height * (0.685 + vShift));
+    c.bezierCurveTo(width * 0.435, height * (0.73 + vShift), width * 0.575, height * (0.77 + vShift), width * 0.455, height * (0.86 + vShift));
+    c.lineTo(width * 0.530, height * (0.86 + vShift));
+    c.bezierCurveTo(width * 0.620, height * (0.77 + vShift), width * 0.468, height * (0.73 + vShift), width * 0.506, height * (0.685 + vShift));
     c.closePath();
-    const riverGrad = c.createLinearGradient(width * 0.46, height * 0.69, width * 0.54, height * 0.86);
+    const riverGrad = c.createLinearGradient(width * 0.46, height * (0.69 + vShift), width * 0.54, height * (0.86 + vShift));
     riverGrad.addColorStop(0, sky.skyHorizon);
     riverGrad.addColorStop(0.5, sky.streamColor);
     riverGrad.addColorStop(1, isDay ? 'rgba(95, 168, 212, 0.78)' : 'rgba(52, 74, 118, 0.56)');
@@ -519,8 +520,8 @@
     c.stroke();
     c.restore();
 
-    fillValleySlope(height * 0.75, height * 0.80, height * 0.74, sky.valleyMid, sky.valleyNear);
-    fillValleySlope(height * 0.84, height * 0.88, height * 0.83, sky.valleyNear, isDay ? '#164022' : '#081611');
+    fillValleySlope(height * (0.75 + vShift), height * (0.80 + vShift), height * (0.74 + vShift), sky.valleyMid, sky.valleyNear);
+    fillValleySlope(height * (0.84 + vShift), height * (0.88 + vShift), height * (0.83 + vShift), sky.valleyNear, isDay ? '#164022' : '#081611');
 
     // 5. Realistic Impressionist Valley of Flowers Carpet (clustered organic wildflower drifts!)
     const carpetRng = Data.createRng(777365);
@@ -534,13 +535,12 @@
     ];
     const bright = sky.gardenBrightness;
 
-    // 26 natural wildflower color drifts across the valley slopes (like real alpine meadows!)
     for (let d = 0; d < 28; d++) {
       const cxDrift = carpetRng() * width;
       const depth = carpetRng();
       const hillDip = Math.sin((cxDrift / width) * Math.PI) * 24;
-      const cyDrift = height * (0.70 + depth * 0.25) + hillDip * (1 - depth * 0.6);
-      if (cyDrift < height * 0.83 && Math.abs(cxDrift - width * 0.495) < width * 0.06) continue;
+      const cyDrift = height * (0.70 + vShift + depth * 0.25) + hillDip * (1 - depth * 0.6);
+      if (cyDrift < height * (0.83 + vShift) && Math.abs(cxDrift - width * 0.495) < width * 0.06) continue;
 
       const pair = wildDrifts[d % wildDrifts.length];
       const count = 10 + Math.floor(carpetRng() * 14);
@@ -708,12 +708,13 @@
       ['#5fa8e6', '#d1ecff', '#ffe899']
     ];
     const flowerCount = Math.min(58, Math.max(30, Math.floor(width / 24)));
+    const mobileMeadowLift = height > width ? -0.08 : 0;
     for (let i = 0; i < flowerCount; i++) {
       const xFrac = (i + 0.3 + Math.random() * 0.4) / flowerCount;
-      if (Math.abs(xFrac - 0.54) < 0.068) continue;
+      if (Math.abs(xFrac - 0.52) < 0.068) continue;
 
       const depth = Math.random();
-      const baseY = height * (0.78 + depth * 0.24);
+      const baseY = height * (0.78 + mobileMeadowLift + depth * 0.28);
       const stemH = (26 + Math.random() * 52) * (0.58 + depth * 0.72);
       const col = gardenColors[i % gardenColors.length];
       bgGardenFlowers.push({
@@ -902,26 +903,41 @@
     }
 
     if (shape === 'lily') {
-      c.fillStyle = pal.petalDark;
-      c.globalAlpha = 0.55;
-      for (let i = 0; i < 14; i++) {
-        const sx = Math.sin(i * 3.7) * hw * 0.30;
-        const sy = -len * (0.16 + (i / 14) * 0.46);
+      // Realistic Stargazer Lily vibrant rose-blush central band + dark crimson speckles!
+      const stripe = c.createLinearGradient(0, 0, 0, -len * 0.85);
+      stripe.addColorStop(0, 'rgba(218, 46, 110, 0.58)');
+      stripe.addColorStop(0.65, 'rgba(244, 118, 168, 0.36)');
+      stripe.addColorStop(1, 'rgba(255, 210, 230, 0)');
+      c.fillStyle = stripe;
+      c.beginPath();
+      c.ellipse(0, -len * 0.42, hw * 0.34, len * 0.42, 0, 0, Math.PI * 2);
+      c.fill();
+
+      c.fillStyle = '#8c1545';
+      c.globalAlpha = 0.62;
+      for (let i = 0; i < 16; i++) {
+        const sx = Math.sin(i * 3.7) * hw * 0.28;
+        const sy = -len * (0.14 + (i / 16) * 0.46);
         c.beginPath();
-        c.arc(sx, sy, 1.3 + (i % 2) * 0.6, 0, Math.PI * 2);
+        c.arc(sx, sy, 1.2 + (i % 2) * 0.65, 0, Math.PI * 2);
         c.fill();
       }
       c.globalAlpha = 1;
     }
 
-    // Soft, delicate "Nikita I love you" embroidered softly ON the real petal
+    // Palette-aware contrast so "Nikita I love you" is ALWAYS clearly visible on both pale & deep petals!
     if (showCalligraphy && hw >= 22) {
       c.save();
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      const fontSize = Math.max(8.5, Math.min(12.2, hw * 0.21));
+      const hex = pal.petalLight.replace('#', '');
+      const rCol = parseInt(hex.substring(0, 2), 16) || 200;
+      const gCol = parseInt(hex.substring(2, 4), 16) || 200;
+      const bCol = parseInt(hex.substring(4, 6), 16) || 200;
+      const lum = (0.299 * rCol + 0.587 * gCol + 0.114 * bCol);
+      const fontSize = Math.max(8.6, Math.min(12.2, hw * 0.22));
       c.font = `italic 600 ${fontSize.toFixed(1)}px "Cormorant Garamond", Georgia, serif`;
-      c.fillStyle = 'rgba(255, 253, 255, 0.86)';
+      c.fillStyle = lum > 205 ? 'rgba(138, 32, 74, 0.72)' : 'rgba(255, 253, 255, 0.88)';
       c.fillText('Nikita I love you', 0, -len * 0.56, hw * 1.48);
       c.restore();
     }
@@ -1058,10 +1074,10 @@
     const leafSpriteSmall = createLeafSprite(74, 22, pal);
 
     const leaves = [
-      { tPos: 0.34, side: -1, angle: -0.78, sprite: leafSpriteBig, delay: 0.12 },
-      { tPos: 0.42, side: 1, angle: 0.82, sprite: leafSpriteBig, delay: 0.18 },
-      { tPos: 0.60, side: -1, angle: -0.68, sprite: leafSpriteSmall, delay: 0.24 },
-      { tPos: 0.66, side: 1, angle: 0.72, sprite: leafSpriteSmall, delay: 0.28 }
+      { tPos: 0.48, side: -1, angle: -0.78, sprite: leafSpriteBig, delay: 0.12 },
+      { tPos: 0.56, side: 1, angle: 0.82, sprite: leafSpriteBig, delay: 0.18 },
+      { tPos: 0.70, side: -1, angle: -0.68, sprite: leafSpriteSmall, delay: 0.24 },
+      { tPos: 0.76, side: 1, angle: 0.72, sprite: leafSpriteSmall, delay: 0.28 }
     ];
 
     const stamens = [];
@@ -1677,13 +1693,15 @@
       c.globalAlpha = 1;
     }
 
-    // 10. TODAY'S PHOTOREALISTIC HERO FLOWER (Center Stage in Nikita's Garden!)
+    // 10. TODAY'S PHOTOREALISTIC HERO FLOWER (Framed cleanly above note card on mobile!)
     const minDim = Math.min(w, h);
     const isMobile = w < 768;
-    const flowerScale = (clamp01(minDim / 640) * 0.52 + 0.56) * (isMobile ? 0.82 : 1.0);
+    const flowerScale = isMobile
+      ? clamp01(minDim / 520) * 0.52 + 0.32
+      : clamp01(minDim / 640) * 0.52 + 0.56;
 
     const headBaseX = w * 0.5 + (isMobile ? 0 : w * 0.08) + smoothPointerX * 10;
-    const headBaseY = h * (isMobile ? 0.39 : 0.44) + smoothPointerY * 7;
+    const headBaseY = h * (isMobile ? 0.31 : 0.44) + smoothPointerY * 7;
 
     c.save();
     if (!isExport && Math.abs(currentZoom - 1) > 0.002) {
@@ -2082,6 +2100,11 @@
     elZoomLabel.textContent = isZoomed ? '1.8x' : 'Zoom';
   });
   btnSave.addEventListener('click', saveKeepsakePNG);
+  if (btnToggleCard) {
+    btnToggleCard.addEventListener('click', () => {
+      elFlowerCard.classList.toggle('is-collapsed');
+    });
+  }
   btnCalendar.addEventListener('click', openCalendar);
   btnCloseModal.addEventListener('click', closeCalendar);
 

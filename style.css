@@ -174,7 +174,50 @@ html, body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
+}
+
+.eyebrow-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.card-toggle-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-soft);
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: transform 0.25s ease, background 0.2s ease;
+}
+
+.card-toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.flower-card.is-collapsed .card-body {
+  display: none;
+}
+
+.flower-card.is-collapsed .card-toggle-btn {
+  transform: rotate(180deg);
+}
+
+.flower-card.is-collapsed {
+  padding: 11px 16px;
+}
+
+.flower-card.is-collapsed .flower-title {
+  font-size: 1.24rem;
 }
 
 .flower-badge {
@@ -657,6 +700,10 @@ body.sky-sunset .flower-card {
     padding: 12px 14px;
   }
 
+  .garden-wordmark {
+    font-size: 1.28rem;
+  }
+
   .day-meta {
     display: none;
   }
@@ -664,18 +711,26 @@ body.sky-sunset .flower-card {
   .flower-card {
     left: 14px;
     right: 14px;
-    bottom: 74px;
+    bottom: 66px;
     max-width: none;
-    padding: 14px 16px;
+    padding: 11px 15px 12px;
     border-radius: 18px;
+    background: rgba(15, 10, 26, 0.50);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
   }
 
   .flower-title {
-    font-size: 1.42rem;
+    font-size: 1.28rem;
+  }
+
+  .card-divider {
+    margin: 7px 0 6px;
   }
 
   .flower-note {
-    font-size: 0.98rem;
+    font-size: 0.94rem;
+    line-height: 1.38;
   }
 
   .tap-hint {
@@ -683,8 +738,8 @@ body.sky-sunset .flower-card {
   }
 
   .control-dock {
-    bottom: 14px;
-    padding: 6px 8px;
+    bottom: 12px;
+    padding: 5px 8px;
     gap: 3px;
   }
 
